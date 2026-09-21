@@ -1,4 +1,3 @@
-import React from 'react';
 import { Leaf, Droplets, Zap, Moon } from 'lucide-react';
 
 const LifestyleTips = () => {

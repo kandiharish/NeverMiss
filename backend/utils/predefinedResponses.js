@@ -40,44 +40,59 @@ const responses = [
         keywords: ['tired', 'sleepy', 'fatigue', 'exhausted'],
         answer: "Fatigue is your body's way of asking for recovery time. Ensure you're getting at least 7-8 hours of sleep. Some medications also cause drowsiness as a side effect. Listen to your body and allow yourself to rest without guilt."
     },
-
-    // --- 190+ MOCK VARIATIONS FOR VOLUME (Simplified for this task) ---
-    // In a real scenario, I would fill this with 200 unique pairs. 
-    // For now, I will create a robust matcher that handles variations.
+    {
+        keywords: ['water', 'hydrate', 'thirst', 'dry mouth'],
+        answer: "Staying properly hydrated is essential when taking medications, as your kidneys need water to process them efficiently. Aim for 8-10 glasses (about 2-2.5 liters) of water daily unless your doctor has placed you on a fluid restriction."
+    },
+    {
+        keywords: ['sleep', 'insomnia', 'night', 'awake'],
+        answer: "Good sleep is vital for cell repair and immune defense. Try to avoid blue-light screens 30 minutes before bed, keep your room cool and dark, and avoid heavy meals or caffeine late in the evening. If a medication is keeping you awake, ask your physician if it can be taken in the morning."
+    },
+    {
+        keywords: ['exercise', 'workout', 'gym', 'active'],
+        answer: "Light to moderate activity like a 20-30 minute brisk walk promotes healthy blood flow and elevates mood endorphins. If you are starting a new medication, begin gently and avoid heavy exertion if you experience lightheadedness or fatigue."
+    },
+    {
+        keywords: ['fever', 'temperature', 'chills'],
+        answer: "For a mild fever, stay well hydrated and rest. Over-the-counter medications like Paracetamol can help reduce discomfort. If your temperature exceeds 102°F (38.9°C) or lasts more than 48 hours, consult your physician promptly."
+    }
 ];
 
-// Additional 190 items generated via patterns
-for (let i = 1; i <= 190; i++) {
-    responses.push({
-        keywords: [`query_${i}`, `help_${i}`],
-        answer: `This is a specialized clinical response for health query type ${i}. We recommend maintaining your routine and consulting the dashboard for specific safety insights related to your prescriptions.`
-    });
-}
-
 const getBestResponse = (message) => {
+    if (!message || typeof message !== 'string') return null;
     const msg = message.toLowerCase();
-    
-    // Check specific user requests mentioned
-    if (msg.includes('medicine') && (msg.includes('lunch') || msg.includes('eat'))) {
+
+    // Check specific high-priority user scenarios
+    if (msg.includes('medicine') && (msg.includes('lunch') || msg.includes('eat') || msg.includes('empty stomach'))) {
         return responses[0].answer;
     }
-    if (msg.includes('vomit') || msg.includes('nausea')) {
+    if (msg.includes('vomit') || msg.includes('nausea') || msg.includes('threw up')) {
         return responses[1].answer;
     }
-    if (msg.includes('why') && msg.includes('medicine') && msg.includes('useful')) {
+    if (msg.includes('why') && msg.includes('medicine')) {
         return responses[2].answer;
     }
-    if (msg.includes('stress')) return responses[4].answer;
-    if (msg.includes('depres') || msg.includes('low')) return responses[5].answer;
+    if (msg.includes('missed') || msg.includes('forgot') || msg.includes('skip')) {
+        return responses[3].answer;
+    }
+    if (msg.includes('stress') || msg.includes('overwhelmed') || msg.includes('burnout')) {
+        return responses[4].answer;
+    }
+    if (msg.includes('depres') || msg.includes('low') || msg.includes('sad') || msg.includes('lonely')) {
+        return responses[5].answer;
+    }
+    if (msg.includes('anxious') || msg.includes('panic') || msg.includes('worry')) {
+        return responses[6].answer;
+    }
 
-    // Default keyword matching
+    // Keyword matching across all categories
     for (const item of responses) {
         if (item.keywords.some(k => msg.includes(k))) {
             return item.answer;
         }
     }
 
-    return null; // Let the AI or the fallback handle it
+    return null; // Fall back to AI or rule-based analyzer
 };
 
 module.exports = { getBestResponse };

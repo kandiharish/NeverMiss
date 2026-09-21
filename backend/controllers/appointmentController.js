@@ -1,5 +1,15 @@
+const mongoose = require('mongoose');
 const Appointment = require('../models/Appointment');
 const Doctor = require('../models/Doctor');
+
+// Demo specialists fallback
+const DEMO_DOCTORS = [
+    { _id: 'doc1', name: 'Dr. Sarah Johnson', specialty: 'Cardiology', availability: ['09:00 AM', '11:00 AM', '02:00 PM'] },
+    { _id: 'doc2', name: 'Dr. Michael Chen', specialty: 'Neurology', availability: ['10:00 AM', '01:00 PM', '04:00 PM'] },
+    { _id: 'doc3', name: 'Dr. Emily White', specialty: 'Therapy', availability: ['08:00 AM', '12:00 PM', '03:00 PM'] },
+    { _id: 'doc4', name: 'Dr. Robert Miller', specialty: 'Orthopedic', availability: ['11:00 AM', '02:00 PM', '05:00 PM'] },
+    { _id: 'doc5', name: 'Dr. Lisa Wang', specialty: 'General', availability: ['09:00 AM', '01:00 PM', '03:00 PM'] }
+];
 
 // @desc    Get all doctors
 // @route   GET /api/appointments/doctors
@@ -9,13 +19,7 @@ const getDoctors = async (req, res, next) => {
         
         // If empty, return a robust set of specialists for the demo
         if (doctors.length === 0) {
-            doctors = [
-                { _id: 'doc1', name: 'Dr. Sarah Johnson', specialty: 'Cardiology', availability: ['09:00 AM', '11:00 AM', '02:00 PM'] },
-                { _id: 'doc2', name: 'Dr. Michael Chen', specialty: 'Neurology', availability: ['10:00 AM', '01:00 PM', '04:00 PM'] },
-                { _id: 'doc3', name: 'Dr. Emily White', specialty: 'Therapy', availability: ['08:00 AM', '12:00 PM', '03:00 PM'] },
-                { _id: 'doc4', name: 'Dr. Robert Miller', specialty: 'Orthopedic', availability: ['11:00 AM', '02:00 PM', '05:00 PM'] },
-                { _id: 'doc5', name: 'Dr. Lisa Wang', specialty: 'General', availability: ['09:00 AM', '01:00 PM', '03:00 PM'] }
-            ];
+            doctors = DEMO_DOCTORS;
         }
         
         res.status(200).json({ success: true, data: doctors });
@@ -30,7 +34,13 @@ const bookAppointment = async (req, res, next) => {
     try {
         const { doctorId, date, time, reason } = req.body;
         
-        const doctor = await Doctor.findById(doctorId);
+        let doctor = null;
+        if (mongoose.isValidObjectId(doctorId)) {
+            doctor = await Doctor.findById(doctorId);
+        } else {
+            doctor = DEMO_DOCTORS.find(d => d._id === doctorId);
+        }
+
         if (!doctor) {
             res.status(404);
             throw new Error('Doctor not found');

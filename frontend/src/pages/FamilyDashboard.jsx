@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
-import { Users, Search, Activity, ShieldCheck, HeartPulse, ExternalLink, PlusCircle } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Users, Activity, ShieldCheck, HeartPulse, ExternalLink, PlusCircle } from 'lucide-react';
 
 const FamilyDashboard = () => {
     const { currentUser } = useAuth();
@@ -10,9 +9,10 @@ const FamilyDashboard = () => {
     const [linkedPatients, setLinkedPatients] = useState([]);
     const [selectedPatient, setSelectedPatient] = useState(null);
     const [summary, setSummary] = useState(null);
-    const [loading, setLoading] = useState(false);
+    const [, setLoading] = useState(false);
 
-    const fetchLinkedPatients = async () => {
+    const fetchLinkedPatients = useCallback(async () => {
+        if (!currentUser) return;
         try {
             const token = currentUser.accessToken || 'mock-token-abc';
             const res = await axios.get('/api/profile', { headers: { Authorization: `Bearer ${token}` } });
@@ -22,11 +22,11 @@ const FamilyDashboard = () => {
             const localProfile = localStorage.getItem('nm_profile') ? JSON.parse(localStorage.getItem('nm_profile')) : {};
             setLinkedPatients(localProfile.linkedMembers || []);
         }
-    };
+    }, [currentUser]);
 
     useEffect(() => {
         fetchLinkedPatients();
-    }, []);
+    }, [fetchLinkedPatients]);
 
     const handleLinkPatient = async (e) => {
         e.preventDefault();
@@ -222,7 +222,7 @@ const FamilyDashboard = () => {
                                                                     headers: { Authorization: `Bearer ${token}` }
                                                                 });
                                                                 viewHealthSummary(selectedPatient); // Refresh
-                                                            } catch (err) {
+                                                            } catch {
                                                                 alert('Failed to mark as taken remotely');
                                                             }
                                                         }}

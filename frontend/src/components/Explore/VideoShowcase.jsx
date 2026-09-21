@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 const InfoSection = ({ title, desc, details, videoPlaceholder, reverse }) => {
   const sectionRef = useRef(null);

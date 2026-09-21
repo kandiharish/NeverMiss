@@ -1,4 +1,3 @@
-import React from 'react';
 import Hero from '../components/Explore/Hero';
 import VideoShowcase from '../components/Explore/VideoShowcase';
 import FeatureShowcase from '../components/Explore/FeatureShowcase';

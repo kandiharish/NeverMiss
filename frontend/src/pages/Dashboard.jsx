@@ -1,11 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { 
-    Clock, Pill, Activity, AlertCircle, CheckCircle2, 
-    Plus, Trash2, Timer, Zap, UserCheck, ArrowRight,
-    Bell, RefreshCw, Brain, Layout as LayoutIcon, Droplets, Leaf,
+    Clock, Pill, Activity, CheckCircle2, 
+    Trash2, Bell, RefreshCw, Droplets, Leaf,
     Users, HeartPulse, FileText
 } from 'lucide-react';
 import MedicineScanner from '../components/MedicineScanner';
@@ -21,7 +20,6 @@ const Dashboard = () => {
     const [name, setName] = useState('');
     const [dosage, setDosage] = useState('');
     const [time, setTime] = useState('');
-    const [error, setError] = useState(null);
     const [isCaregiver, setIsCaregiver] = useState(false);
     const [patients, setPatients] = useState([]);
 
@@ -32,7 +30,21 @@ const Dashboard = () => {
         exercises: []
     });
 
-    const fetchMedications = async () => {
+    const generateSafetyInsights = useCallback((meds) => {
+        const insights = { interactions: [], foodWarnings: [], lifestyleTips: [], exercises: [] };
+        const medNames = meds.map(m => m.name.toLowerCase());
+
+        if (medNames.some(n => n.includes('para') || n.includes('aceta'))) {
+            insights.foodWarnings.push("Avoid alcohol - increases liver strain");
+            insights.lifestyleTips.push("Stay hydrated - aids metabolism");
+            insights.exercises.push("Light walking only");
+        }
+        
+        setSafetyInsights(insights);
+    }, []);
+
+    const fetchMedications = useCallback(async () => {
+        if (!currentUser) return;
         try {
             const token = currentUser.accessToken || 'mock-token-abc';
             const res = await axios.get('/api/medications', {
@@ -47,9 +59,27 @@ const Dashboard = () => {
             setMedications(localMeds);
             generateSafetyInsights(localMeds);
         }
-    };
+    }, [currentUser, generateSafetyInsights]);
 
-    const fetchProfile = async () => {
+    const fetchPatientSummaries = useCallback(async (members) => {
+        if (!currentUser) return;
+        try {
+            const token = currentUser.accessToken || 'mock-token-abc';
+            const summaries = await Promise.all(members.map(async (m) => {
+                const uid = typeof m === 'string' ? m : m.uid;
+                const res = await axios.get(`/api/family/summary/${uid}`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                return res.data.data;
+            }));
+            setPatients(summaries);
+        } catch (err) {
+            console.error('Failed to fetch patients:', err);
+        }
+    }, [currentUser]);
+
+    const fetchProfile = useCallback(async () => {
+        if (!currentUser) return;
         try {
             const token = currentUser.accessToken || 'mock-token-abc';
             const res = await axios.get('/api/profile', {
@@ -80,34 +110,10 @@ const Dashboard = () => {
         } finally {
             setLoading(false);
         }
-    };
-
-    const fetchPatientSummaries = async (members) => {
-        try {
-            const token = currentUser.accessToken || 'mock-token-abc';
-            const summaries = await Promise.all(members.map(async (m) => {
-                const uid = typeof m === 'string' ? m : m.uid;
-                const res = await axios.get(`/api/family/summary/${uid}`, {
-                    headers: { Authorization: `Bearer ${token}` }
-                });
-                return res.data.data;
-            }));
-            setPatients(summaries);
-        } catch (err) {
-            console.error('Failed to fetch patients:', err);
-        }
-    };
+    }, [currentUser, fetchPatientSummaries]);
 
     useEffect(() => {
         if (currentUser?.uid) {
-            setMedications([]);
-            setProfile(null);
-            setName('');
-            setDosage('');
-            setTime('');
-            setPatients([]);
-            setIsCaregiver(false);
-            
             fetchMedications();
             fetchProfile();
         }
@@ -119,7 +125,7 @@ const Dashboard = () => {
         };
         askPermission();
         return () => stopReminderCheck();
-    }, [currentUser?.uid]);
+    }, [currentUser?.uid, fetchMedications, fetchProfile]);
 
     useEffect(() => {
         if (medications.length > 0) {
@@ -146,21 +152,9 @@ const Dashboard = () => {
         return false;
     };
 
-    useEffect(() => {
-        performLookup(name);
-    }, [name]);
-
-    const generateSafetyInsights = (meds) => {
-        const insights = { interactions: [], foodWarnings: [], lifestyleTips: [], exercises: [] };
-        const medNames = meds.map(m => m.name.toLowerCase());
-
-        if (medNames.some(n => n.includes('para') || n.includes('aceta'))) {
-            insights.foodWarnings.push("Avoid alcohol - increases liver strain");
-            insights.lifestyleTips.push("Stay hydrated - aids metabolism");
-            insights.exercises.push("Light walking only");
-        }
-        
-        setSafetyInsights(insights);
+    const handleNameChange = (val) => {
+        setName(val);
+        performLookup(val);
     };
 
     const handleAddMedication = async (e) => {
@@ -406,8 +400,7 @@ const Dashboard = () => {
                                 Setup Reminders
                             </h3>
                             <MedicineScanner onScanComplete={(n, d) => { 
-                                console.log('Scanner returned:', n, d);
-                                setName(n);
+                                handleNameChange(n);
                                 if (!performLookup(n)) {
                                     setDosage(d);
                                 }
@@ -415,7 +408,7 @@ const Dashboard = () => {
                             <form onSubmit={handleAddMedication} className="mt-8 space-y-4">
                                 <div className="space-y-1">
                                     <label className="text-[10px] font-black text-slate-400 uppercase ml-2">Medicine</label>
-                                    <input type="text" placeholder="e.g. Paracetamol" value={name} onChange={e => setName(e.target.value)} required className="w-full p-4 bg-blue-50/50 border border-blue-100 rounded-2xl outline-none focus:border-blue-500 transition-colors font-bold" />
+                                    <input type="text" placeholder="e.g. Paracetamol" value={name} onChange={e => handleNameChange(e.target.value)} required className="w-full p-4 bg-blue-50/50 border border-blue-100 rounded-2xl outline-none focus:border-blue-500 transition-colors font-bold" />
                                 </div>
                                 <div className="space-y-1">
                                     <label className="text-[10px] font-black text-slate-400 uppercase ml-2">Dosage</label>

@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Tesseract from 'tesseract.js';
-import { Camera, Upload, Loader2, Check, AlertCircle } from 'lucide-react';
+import { Camera, Upload, Loader2, AlertCircle } from 'lucide-react';
 import { medicineData } from '../utils/medicineData';
 
 const MedicineScanner = ({ onScanComplete }) => {

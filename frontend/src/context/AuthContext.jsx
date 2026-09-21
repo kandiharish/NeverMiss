@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { 
     onAuthStateChanged, 
     signInWithEmailAndPassword, 
@@ -11,16 +11,23 @@ import { auth } from '../firebase';
 
 const AuthContext = createContext();
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
     return useContext(AuthContext);
 };
 
 export const AuthProvider = ({ children }) => {
-    const [currentUser, setCurrentUser] = useState(null);
-    const [loading, setLoading] = useState(true);
-
     // Mock login for development without real Firebase project connected
     const isMock = auth.app.options.apiKey === "mock-api-key";
+
+    const [currentUser, setCurrentUser] = useState(() => {
+        if (isMock && typeof window !== 'undefined') {
+            const savedUser = localStorage.getItem('nm_user');
+            return savedUser ? JSON.parse(savedUser) : null;
+        }
+        return null;
+    });
+    const [loading, setLoading] = useState(() => !isMock);
 
     const login = (email, password) => {
         if (isMock) {
@@ -67,24 +74,14 @@ export const AuthProvider = ({ children }) => {
     };
 
     useEffect(() => {
-        console.log("AuthContext: Initializing, isMock:", isMock);
-        if (isMock) {
-            const savedUser = localStorage.getItem('nm_user');
-            if (savedUser) setCurrentUser(JSON.parse(savedUser));
-            setLoading(false);
-            return;
-        }
+        if (isMock) return;
 
         // Safety timeout: if Firebase doesn't respond in 5 seconds, stop loading
         const safetyTimeout = setTimeout(() => {
-            if (loading) {
-                console.warn("AuthContext: Firebase took too long, forcing loading to false");
-                setLoading(false);
-            }
+            setLoading(false);
         }, 5000);
 
         const unsubscribe = onAuthStateChanged(auth, (user) => {
-            console.log("AuthContext: Auth state changed, user:", user ? user.email : "none");
             setCurrentUser(user);
             setLoading(false);
             clearTimeout(safetyTimeout);

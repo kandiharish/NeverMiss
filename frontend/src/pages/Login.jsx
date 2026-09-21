@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
-import { ShieldCheck, HeartPulse, ArrowRight, Eye, EyeOff, Mail, Phone, Globe } from 'lucide-react';
+import { HeartPulse, ArrowRight, Eye, EyeOff, Mail, Phone, Globe } from 'lucide-react';
 
 const Login = () => {
     const [email, setEmail] = useState('');
@@ -37,7 +37,8 @@ const Login = () => {
             await loginWithGoogle();
             navigate('/app/dashboard');
         } catch (err) {
-            setError('Google sign-in failed');
+            console.error('Google sign-in error:', err);
+            setError('Google sign-in failed. Please try again.');
         }
     };
 

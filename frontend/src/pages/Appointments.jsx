@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
-import { Calendar, Clock, User as UserIcon, CheckCircle, Plus, MapPin, Search, Navigation, Building2, Stethoscope as StethoscopeIcon } from 'lucide-react';
+import { Calendar, Clock, User as UserIcon, CheckCircle, Plus, MapPin, Navigation, Building2, Stethoscope as StethoscopeIcon } from 'lucide-react';
 
 const Appointments = () => {
     const { currentUser } = useAuth();
@@ -16,13 +16,14 @@ const Appointments = () => {
     const [searchLocation, setSearchLocation] = useState('');
     const [selectedDept, setSelectedDept] = useState('All');
     const [isLocating, setIsLocating] = useState(false);
-    const [nearbyHospitals, setNearbyHospitals] = useState([
+    const nearbyHospitals = [
         { id: 1, name: 'City Central Hospital', dist: '1.2 km', depts: ['Cardiology', 'General'], rating: 4.8 },
         { id: 2, name: 'Apollo Health Center', dist: '3.5 km', depts: ['Orthopedic', 'Therapy'], rating: 4.6 },
         { id: 3, name: 'Wellness Clinic', dist: '0.8 km', depts: ['General', 'Pediatrics'], rating: 4.9 }
-    ]);
+    ];
 
-    const fetchData = async () => {
+    const fetchData = useCallback(async () => {
+        if (!currentUser) return;
         try {
             const token = currentUser.accessToken || 'mock-token-abc';
             const docsRes = await axios.get('/api/appointments/doctors', { headers: { Authorization: `Bearer ${token}` } });
@@ -30,13 +31,13 @@ const Appointments = () => {
             setDoctors(docsRes.data.data);
             setAppointments(appsRes.data.data);
         } catch (err) {
-            console.error(err);
+            console.error('Failed to fetch appointment data:', err);
         }
-    };
+    }, [currentUser]);
 
     useEffect(() => {
         fetchData();
-    }, []);
+    }, [fetchData]);
 
     const findMe = () => {
         setIsLocating(true);
@@ -51,7 +52,7 @@ const Appointments = () => {
                     } else {
                         setSearchLocation(`${latitude.toFixed(4)}, ${longitude.toFixed(4)}`);
                     }
-                } catch (err) {
+                } catch {
                     setSearchLocation(`${latitude.toFixed(4)}, ${longitude.toFixed(4)}`);
                 }
                 setIsLocating(false);
@@ -78,7 +79,7 @@ const Appointments = () => {
             setShowBooking(false);
             fetchData();
             alert('Appointment booked successfully!');
-        } catch (err) {
+        } catch {
             alert('Failed to book appointment');
         }
     };

@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { User, Mail, Phone, Calendar, MapPin, UserCheck, Save, RefreshCw, HeartPulse, Pill, Activity, Users, ArrowLeft } from 'lucide-react';
+import { User, Mail, Phone, Calendar, MapPin, UserCheck, Save, RefreshCw, HeartPulse, Check, Activity, Users, ArrowLeft } from 'lucide-react';
 
 const ProfileField = ({ icon, label, value, name, onChange, type = "text", options }) => (
     <div className="bg-blue-50/30 p-6 rounded-3xl border border-blue-50 space-y-3">
@@ -36,6 +36,18 @@ const Profile = () => {
     const [saving, setSaving] = useState(false);
     const [age, setAge] = useState(null);
 
+    const calculateAge = (dob) => {
+        if (!dob) return;
+        const birthDate = new Date(dob);
+        const today = new Date();
+        let calculatedAge = today.getFullYear() - birthDate.getFullYear();
+        const m = today.getMonth() - birthDate.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+            calculatedAge--;
+        }
+        setAge(calculatedAge);
+    };
+
     useEffect(() => {
         const fetchProfile = async () => {
             if (!currentUser) return;
@@ -67,18 +79,6 @@ const Profile = () => {
         };
         fetchProfile();
     }, [currentUser]);
-
-    const calculateAge = (dob) => {
-        if (!dob) return;
-        const birthDate = new Date(dob);
-        const today = new Date();
-        let age = today.getFullYear() - birthDate.getFullYear();
-        const m = today.getMonth() - birthDate.getMonth();
-        if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
-            age--;
-        }
-        setAge(age);
-    };
 
     const handleChange = (e) => {
         const { name, value } = e.target;

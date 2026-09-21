@@ -1,63 +1,70 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Pill, Heart, Stethoscope, Activity, Plus, Shield } from 'lucide-react';
 
-const FloatingItem = ({ Icon, initialX, initialY, delay, mousePos }) => {
-    const [pos, setPos] = useState({ x: initialX, y: initialY });
-    
-    // Mouse interaction logic: Drift away from cursor
-    useEffect(() => {
-        const dx = pos.x - mousePos.x;
-        const dy = pos.y - mousePos.y;
+const ICONS = [Pill, Heart, Stethoscope, Activity, Plus, Shield];
+
+const PREDEFINED_ITEMS = [
+    { id: 0, iconIdx: 0, xPct: 10, yPct: 15, size: 52, delay: '0s' },
+    { id: 1, iconIdx: 1, xPct: 80, yPct: 10, size: 44, delay: '2s' },
+    { id: 2, iconIdx: 2, xPct: 25, yPct: 45, size: 60, delay: '4s' },
+    { id: 3, iconIdx: 3, xPct: 70, yPct: 40, size: 48, delay: '1s' },
+    { id: 4, iconIdx: 4, xPct: 15, yPct: 75, size: 42, delay: '3s' },
+    { id: 5, iconIdx: 5, xPct: 85, yPct: 70, size: 56, delay: '5s' },
+    { id: 6, iconIdx: 0, xPct: 50, yPct: 20, size: 46, delay: '2.5s' },
+    { id: 7, iconIdx: 1, xPct: 40, yPct: 80, size: 54, delay: '1.5s' },
+    { id: 8, iconIdx: 2, xPct: 90, yPct: 35, size: 50, delay: '3.5s' },
+    { id: 9, iconIdx: 3, xPct: 5, yPct: 50, size: 45, delay: '0.5s' },
+    { id: 10, iconIdx: 4, xPct: 60, yPct: 65, size: 58, delay: '4.5s' },
+    { id: 11, iconIdx: 5, xPct: 35, yPct: 30, size: 48, delay: '2s' }
+];
+
+const FloatingItem = ({ Icon, xPct, yPct, size, delay, mousePos }) => {
+    // Compute repel offset purely based on mouse position
+    const offset = useMemo(() => {
+        if (typeof window === 'undefined') return { x: 0, y: 0 };
+        const itemX = (xPct / 100) * window.innerWidth;
+        const itemY = (yPct / 100) * window.innerHeight;
+        const dx = itemX - mousePos.x;
+        const dy = itemY - mousePos.y;
         const distance = Math.sqrt(dx * dx + dy * dy);
-        
-        if (distance < 300) {
-            const force = (300 - distance) / 300;
-            setPos(prev => ({
-                x: prev.x + (dx / distance) * force * 50,
-                y: prev.y + (dy / distance) * force * 50
-            }));
+
+        if (distance > 0 && distance < 250) {
+            const force = (250 - distance) / 250;
+            return {
+                x: (dx / distance) * force * 40,
+                y: (dy / distance) * force * 40
+            };
         }
-    }, [mousePos]);
+        return { x: 0, y: 0 };
+    }, [mousePos, xPct, yPct]);
 
     return (
         <div 
-            className="absolute transition-all duration-1000 ease-out"
+            className="absolute transition-transform duration-700 ease-out"
             style={{ 
-                left: `${pos.x}px`, 
-                top: `${pos.y}px`,
+                left: `${xPct}%`, 
+                top: `${yPct}%`,
+                transform: `translate(${offset.x}px, ${offset.y}px)`,
                 animation: `float-slow 20s infinite ease-in-out ${delay}`,
-                opacity: 0.1,
+                opacity: 0.12,
                 perspective: '1000px'
             }}
         >
             <div className="transform-gpu hover:scale-150 transition-transform duration-500" style={{ transform: 'rotateX(45deg) rotateY(45deg)' }}>
-                <Icon size={40 + Math.random() * 40} strokeWidth={1} />
+                <Icon size={size} strokeWidth={1.2} />
             </div>
         </div>
     );
 };
 
 const InteractiveLabBackground = () => {
-    const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-    const [items, setItems] = useState([]);
+    const [mousePos, setMousePos] = useState({ x: -1000, y: -1000 });
 
     useEffect(() => {
         const handleMouseMove = (e) => {
             setMousePos({ x: e.clientX, y: e.clientY });
         };
         window.addEventListener('mousemove', handleMouseMove);
-        
-        // Generate initial items
-        const icons = [Pill, Heart, Stethoscope, Activity, Plus, Shield];
-        const newItems = Array.from({ length: 20 }).map((_, i) => ({
-            id: i,
-            Icon: icons[Math.floor(Math.random() * icons.length)],
-            x: Math.random() * window.innerWidth,
-            y: Math.random() * window.innerHeight,
-            delay: `${Math.random() * 10}s`
-        }));
-        setItems(newItems);
-
         return () => window.removeEventListener('mousemove', handleMouseMove);
     }, []);
 
@@ -78,16 +85,20 @@ const InteractiveLabBackground = () => {
             <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-200/20 blur-[120px] rounded-full animate-pulse" style={{ animationDelay: '2s' }}></div>
 
             {/* Floating Interactive Icons */}
-            {items.map(item => (
-                <FloatingItem 
-                    key={item.id} 
-                    Icon={item.Icon} 
-                    initialX={item.x} 
-                    initialY={item.y} 
-                    delay={item.delay}
-                    mousePos={mousePos}
-                />
-            ))}
+            {PREDEFINED_ITEMS.map(item => {
+                const IconComponent = ICONS[item.iconIdx];
+                return (
+                    <FloatingItem 
+                        key={item.id} 
+                        Icon={IconComponent} 
+                        xPct={item.xPct}
+                        yPct={item.yPct}
+                        size={item.size}
+                        delay={item.delay}
+                        mousePos={mousePos}
+                    />
+                );
+            })}
 
             {/* Grid overlay for a high-tech feel */}
             <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(#000 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>

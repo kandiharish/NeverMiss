@@ -117,5 +117,3 @@ const chatWithCompanion = async (req, res, next) => {
 module.exports = {
     chatWithCompanion
 };
-
-// No changes needed here, just removing the old code below

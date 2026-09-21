@@ -1,16 +1,23 @@
-import React from 'react';
+const STATIC_PILLS = [
+    { id: 0, top: '8%', left: '12%', delay: '0s', duration: '18s', scale: 0.9, rotation: 45 },
+    { id: 1, top: '22%', left: '85%', delay: '2s', duration: '22s', scale: 1.2, rotation: 120 },
+    { id: 2, top: '15%', left: '48%', delay: '4s', duration: '16s', scale: 0.7, rotation: 210 },
+    { id: 3, top: '65%', left: '10%', delay: '1s', duration: '25s', scale: 1.1, rotation: 30 },
+    { id: 4, top: '78%', left: '80%', delay: '3s', duration: '19s', scale: 0.8, rotation: 165 },
+    { id: 5, top: '40%', left: '92%', delay: '5s', duration: '21s', scale: 1.3, rotation: 80 },
+    { id: 6, top: '50%', left: '25%', delay: '2.5s', duration: '17s', scale: 0.85, rotation: 290 },
+    { id: 7, top: '88%', left: '42%', delay: '1.5s', duration: '24s', scale: 1.0, rotation: 140 },
+    { id: 8, top: '32%', left: '68%', delay: '3.5s', duration: '20s', scale: 1.15, rotation: 15 },
+    { id: 9, top: '5%', left: '72%', delay: '0.8s', duration: '23s', scale: 0.75, rotation: 195 },
+    { id: 10, top: '92%', left: '18%', delay: '4.2s', duration: '18s', scale: 1.05, rotation: 75 },
+    { id: 11, top: '60%', left: '60%', delay: '2.8s', duration: '22s', scale: 0.95, rotation: 330 },
+    { id: 12, top: '28%', left: '5%', delay: '1.2s', duration: '19s', scale: 1.25, rotation: 110 },
+    { id: 13, top: '75%', left: '38%', delay: '3.8s', duration: '21s', scale: 0.8, rotation: 240 },
+    { id: 14, top: '18%', left: '32%', delay: '4.8s', duration: '20s', scale: 1.1, rotation: 160 }
+];
 
 const Medicine3DBackground = () => {
-    // Generate an array of floating items
-    const pills = Array.from({ length: 15 }).map((_, i) => ({
-        id: i,
-        top: `${Math.random() * 100}%`,
-        left: `${Math.random() * 100}%`,
-        delay: `${Math.random() * 5}s`,
-        duration: `${15 + Math.random() * 10}s`,
-        scale: 0.5 + Math.random() * 1.5,
-        rotation: Math.random() * 360,
-    }));
+    const pills = STATIC_PILLS;
 
     return (
         <div className="fixed inset-0 pointer-events-none overflow-hidden z-[-10] bg-slate-50/50">

@@ -1,30 +1,29 @@
-import React from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { 
-    HeartPulse, LogOut, Home, Heart, Users, 
-    BarChart2, Stethoscope, Activity, UserCircle, 
-    ChevronDown, Settings 
+    LogOut, Home, Heart, Users, 
+    BarChart2, Stethoscope, Activity, UserCircle 
 } from 'lucide-react';
 import InteractiveLabBackground from './InteractiveLabBackground';
 
 const Layout = () => {
     const { logout, currentUser } = useAuth();
-    const [role, setRole] = React.useState('patient');
+    const [role, setRole] = useState('patient');
     const navigate = useNavigate();
     const location = useLocation();
 
-    React.useEffect(() => {
+    useEffect(() => {
         const fetchRole = async () => {
             try {
                 const token = currentUser.accessToken || 'mock-token-abc';
                 const res = await axios.get('/api/profile', {
                     headers: { Authorization: `Bearer ${token}` }
                 });
-                setRole(res.data.data.role || 'patient');
+                setRole(res.data?.data?.role || 'patient');
             } catch (err) {
-                console.error("Failed to fetch role");
+                console.warn("Failed to fetch role, defaulting to patient:", err.message);
             }
         };
         if (currentUser) fetchRole();

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Pill, Heart, Shield, Activity, Plus } from 'lucide-react';
 
 const FloatingBackground = () => {

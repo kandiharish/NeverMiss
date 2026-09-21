@@ -2,14 +2,18 @@ const mongoose = require('mongoose');
 
 const connectDB = async () => {
     try {
-        // Attempt to connect to MongoDB using the URI from environment variables
-        const conn = await mongoose.connect(process.env.MONGODB_URI);
+        const uri = process.env.MONGODB_URI || 'mongodb://localhost:27017/nevermiss';
+        const conn = await mongoose.connect(uri, {
+            serverSelectionTimeoutMS: 5000
+        });
         
         console.log(`✅ MongoDB Connected successfully: ${conn.connection.host}`);
     } catch (error) {
-        console.error(`❌ Error connecting to MongoDB: ${error.message}`);
-        // Exit the process with failure if we cannot connect to the database
-        process.exit(1);
+        console.warn(`⚠️ MongoDB connection warning: ${error.message}`);
+        console.warn(`👉 Ensure MongoDB is running locally or provide a valid MONGODB_URI in backend/.env`);
+        if (process.env.NODE_ENV === 'production') {
+            process.exit(1);
+        }
     }
 };
 

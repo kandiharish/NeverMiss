@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { Send, Bot, User, Mic } from 'lucide-react';
@@ -77,7 +77,7 @@ const getLocalResponse = (message) => {
         "1. Acknowledge your feelings: It's brave to admit you're feeling this way.",
         `2. Reflect on your situation: You mentioned "${message}", and that matters.`,
         "3. Focus on breath: Take three deep breaths—in for 4, hold for 4, out for 4.",
-        isStudent ? "4. Academic Perspective: One exam or grade does not define your worth or future." : "4. Professional Boundary: Your work is important, but your health is your greatest asset.",
+        isStudent ? "4. Academic Perspective: One exam or grade does not define your worth or future." : (isITEmployee ? "4. Professional Boundary: Code and deadlines can wait; your health is your greatest asset." : "4. Life Balance: Take a pause to reset your mental focus."),
         "5. Physical Check-in: Drink a glass of water and notice any tension in your shoulders.",
         "6. Small Win: What is one tiny task you can complete right now to feel in control?",
         "7. Digital Detox: Consider stepping away from screens for 15 minutes.",
@@ -131,7 +131,7 @@ const WellnessCompanion = () => {
         recognition.start();
     };
 
-    const handleSend = (e) => {
+    const handleSend = async (e) => {
         e.preventDefault();
         if (!input.trim()) return;
 
@@ -140,12 +140,25 @@ const WellnessCompanion = () => {
         setMessages(prev => [...prev, { id: Date.now(), text: userMsg, sender: 'user' }]);
         setIsLoading(true);
 
-        // Offline-first instant response with realistic delay
+        try {
+            const token = currentUser?.accessToken || 'mock-token-abc';
+            const res = await axios.post('/api/wellness/chat', { message: userMsg }, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (res.data?.data?.reply) {
+                setMessages(prev => [...prev, { id: Date.now(), text: res.data.data.reply, sender: 'bot' }]);
+                setIsLoading(false);
+                return;
+            }
+        } catch {
+            // Fallback to offline rule-based response
+        }
+
         setTimeout(() => {
             const reply = getLocalResponse(userMsg);
             setMessages(prev => [...prev, { id: Date.now(), text: reply, sender: 'bot' }]);
             setIsLoading(false);
-        }, 600);
+        }, 500);
     };
 
     return (

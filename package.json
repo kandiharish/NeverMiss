@@ -1,5 +1,27 @@
 {
-  "dependencies": {
-    "firebase": "^12.12.1"
-  }
+  "name": "nevermiss",
+  "version": "1.0.0",
+  "description": "NeverMiss – AI-Powered Health & Wellness Assistant (Zero-Cost Preventive Healthcare)",
+  "scripts": {
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "start:backend": "cd backend && npm start",
+    "build:frontend": "cd frontend && npm run build",
+    "lint:frontend": "cd frontend && npm run lint",
+    "install:backend": "cd backend && npm install",
+    "install:frontend": "cd frontend && npm install",
+    "install:all": "npm run install:backend && npm run install:frontend"
+  },
+  "keywords": [
+    "healthcare",
+    "medication-tracker",
+    "wellness",
+    "react",
+    "nodejs",
+    "express",
+    "mongodb",
+    "firebase"
+  ],
+  "author": "NeverMiss Team",
+  "license": "ISC"
 }

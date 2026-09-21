@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 const appointmentSchema = new mongoose.Schema({
     userId: { type: String, required: true, index: true },
-    doctorId: { type: mongoose.Schema.Types.ObjectId, ref: 'Doctor', required: true },
+    doctorId: { type: mongoose.Schema.Types.Mixed, required: true },
     doctorName: { type: String, required: true },
     specialty: { type: String },
     date: { type: String, required: true }, // YYYY-MM-DD
